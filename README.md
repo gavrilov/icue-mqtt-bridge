@@ -59,7 +59,7 @@ icue-mqtt-bridge doctor | more
 
 ## The app
 
-- **Tray**: status line, Open, Allow MQTT control (check mark), Use iCUE profile, Open log, Quit. Closing the window keeps the bridge running in the tray.
+- **Tray**: status line, Open, Allow MQTT control (check mark), Use iCUE profile, Open log, Quit. Closing the window keeps the bridge running in the tray and frees the window's memory (the WebView2 processes exit); only the small bridge process stays.
 - **Control**: Allow MQTT control, Use iCUE profile, and a light panel (colour, brightness, effect, effect speed). The light panel acts exactly like an MQTT command and is published back, so controllers stay in sync. It is disabled while MQTT control is off.
 - **Devices**: SDK devices with LED counts and an include checkbox. Excluded devices stay under iCUE and get no light.
 - **Lights**: the lights offered over MQTT. Give each one a name (sent to Home Assistant instead of the model name), and tick **One light per part** on a controller to get a light for each fan or strip.

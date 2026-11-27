@@ -15,7 +15,7 @@ use icue_cli::{BuildInfo, Outcome};
 use icue_core::config::{state_path, Config};
 use icue_core::platform::{listen_for_signals, signal_running_instance, Signal, SingleInstance};
 use icue_core::{logging, Bridge, BridgeOptions};
-use tauri::{Emitter, Manager, RunEvent, WindowEvent};
+use tauri::{Emitter, Manager, RunEvent};
 
 /// Version, commit and dates embedded by `build.rs`.
 pub const BUILD: BuildInfo = BuildInfo {
@@ -31,13 +31,47 @@ pub struct AppState {
     pub config_path: PathBuf,
 }
 
-/// Shows and focuses the window.
+const WINDOW_LABEL: &str = "main";
+
+/// Shows and focuses the window, creating it when it is not open.
+///
+/// The window only exists while it is open: closing it destroys the webview,
+/// so the WebView2 processes (well over 100 MB) go away and the bridge keeps
+/// running in the tray with a few megabytes.
 pub fn show_window(app: &tauri::AppHandle) {
-    if let Some(window) = app.get_webview_window("main") {
+    if let Some(window) = app.get_webview_window(WINDOW_LABEL) {
         let _ = window.unminimize();
         let _ = window.show();
         let _ = window.set_focus();
+        return;
     }
+    // On Windows a window must not be created from inside an event handler
+    // of the main thread (tray click, menu): that deadlocks. Use a thread.
+    let app = app.clone();
+    std::thread::spawn(move || {
+        let built = tauri::WebviewWindowBuilder::new(
+            &app,
+            WINDOW_LABEL,
+            tauri::WebviewUrl::App("index.html".into()),
+        )
+        .title("icue-mqtt-bridge")
+        .inner_size(500.0, 720.0)
+        .min_inner_size(420.0, 480.0)
+        .center()
+        .build();
+        match built {
+            Ok(window) => {
+                let _ = window.set_focus();
+            }
+            // Two requests at once: the other one created it.
+            Err(err) => match app.get_webview_window(WINDOW_LABEL) {
+                Some(window) => {
+                    let _ = window.set_focus();
+                }
+                None => tracing::error!("could not open the window: {err}"),
+            },
+        }
+    });
 }
 
 fn load_config(path: &std::path::Path) -> (Config, Option<String>) {
@@ -134,19 +168,12 @@ fn run_tray(config_path: PathBuf, minimized: bool) {
             }
             Ok(())
         })
-        .on_window_event(|window, event| {
-            // Closing the window keeps the bridge running in the tray.
-            if let WindowEvent::CloseRequested { api, .. } = event {
-                api.prevent_close();
-                let _ = window.hide();
-            }
-        })
         .build(tauri::generate_context!())
         .expect("failed to start the application");
 
     app.run(|handle, event| match event {
         RunEvent::ExitRequested { api, code, .. } => {
-            // No visible window is normal for a tray app.
+            // Closing the window destroys it; the bridge stays in the tray.
             if code.is_none() {
                 api.prevent_exit();
             }
