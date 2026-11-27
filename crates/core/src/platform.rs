@@ -22,6 +22,25 @@ const QUIT_EVENT: &str = "Local\\icue-mqtt-bridge-quit";
 pub const TASK_NAME: &str = "icue-mqtt-bridge";
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
+/// Environment variable that names a separate instance (development: run a
+/// test build next to the installed bridge). It only changes the names of
+/// the instance lock and signals.
+pub const INSTANCE_ENV: &str = "ICUE_MQTT_BRIDGE_INSTANCE";
+
+fn object_name(base: &str) -> Vec<u16> {
+    let suffix: String = std::env::var(INSTANCE_ENV)
+        .unwrap_or_default()
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric())
+        .take(32)
+        .collect();
+    if suffix.is_empty() {
+        wide(base)
+    } else {
+        wide(&format!("{base}-{suffix}"))
+    }
+}
+
 fn wide(text: &str) -> Vec<u16> {
     text.encode_utf16().chain(std::iter::once(0)).collect()
 }
@@ -35,7 +54,7 @@ unsafe impl Send for SingleInstance {}
 impl SingleInstance {
     /// Returns `None` when another instance already runs in this session.
     pub fn acquire() -> Option<Self> {
-        let name = wide(MUTEX_NAME);
+        let name = object_name(MUTEX_NAME);
         // SAFETY: valid NUL terminated name, default security.
         let handle = unsafe { CreateMutexW(ptr::null(), 0, name.as_ptr()) };
         if handle.is_null() {
@@ -69,7 +88,7 @@ pub enum Signal {
 
 /// Sends a signal to the running instance; false when none is running.
 pub fn signal_running_instance(signal: Signal) -> bool {
-    let name = wide(match signal {
+    let name = object_name(match signal {
         Signal::Show => SHOW_EVENT,
         Signal::Quit => QUIT_EVENT,
     });
@@ -91,8 +110,8 @@ pub fn listen_for_signals<F>(on_signal: F)
 where
     F: Fn(Signal) + Send + 'static,
 {
-    let show = wide(SHOW_EVENT);
-    let quit = wide(QUIT_EVENT);
+    let show = object_name(SHOW_EVENT);
+    let quit = object_name(QUIT_EVENT);
     // SAFETY: auto-reset, initially unsignalled events with valid names.
     let handles = unsafe {
         [
