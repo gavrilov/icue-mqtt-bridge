@@ -1,0 +1,39 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/sdk",
+    "crates/effects",
+    "crates/mqtt",
+    "crates/ha",
+    "crates/core",
+    "crates/cli",
+    "app",
+]
+default-members = ["app"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.80"
+license = "MIT"
+repository = "https://github.com/gavrilov/icue-mqtt-bridge"
+authors = ["icue-mqtt-bridge contributors"]
+
+[workspace.dependencies]
+icue-sdk = { path = "crates/sdk" }
+icue-effects = { path = "crates/effects" }
+icue-mqtt = { path = "crates/mqtt" }
+icue-ha = { path = "crates/ha" }
+icue-core = { path = "crates/core" }
+icue-cli = { path = "crates/cli" }
+
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tracing = "0.1"
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+codegen-units = 4
+strip = true

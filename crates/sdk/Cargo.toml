@@ -1,0 +1,13 @@
+[package]
+name = "icue-sdk"
+description = "Thin FFI bindings and a safe wrapper for the official Corsair iCUE SDK v4"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+libloading = "0.8"
+thiserror.workspace = true
+tracing.workspace = true
