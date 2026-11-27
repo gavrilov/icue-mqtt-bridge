@@ -17,12 +17,12 @@ jobs:
     name: fmt, clippy, tests
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -49,10 +49,10 @@ jobs:
     permissions:
       contents: write # attach files to tagged releases
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -60,6 +60,8 @@ jobs:
       - name: Install frontend dependencies
         run: npm ci --no-audit --no-fund
         working-directory: ui
+      # The Tauri CLI checks that ui/dist exists before it starts cargo; its
+      # beforeBuildCommand (app/tauri.conf.json) builds the frontend first.
       # Builds target/release/icue-mqtt-bridge.exe (the portable exe) and the
       # NSIS installer. The commit hash and dates shown on the About tab are
       # embedded by app/build.rs from this checkout.

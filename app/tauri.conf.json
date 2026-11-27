@@ -3,7 +3,11 @@
   "productName": "icue-mqtt-bridge",
   "identifier": "io.github.gavrilov.icue-mqtt-bridge",
   "build": {
-    "frontendDist": "../ui/dist"
+    "frontendDist": "../ui/dist",
+    "beforeBuildCommand": {
+      "script": "npm install --no-audit --no-fund && npm run build",
+      "cwd": "../ui"
+    }
   },
   "app": {
     "withGlobalTauri": true,
