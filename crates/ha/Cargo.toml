@@ -1,0 +1,13 @@
+[package]
+name = "icue-ha"
+description = "Home Assistant MQTT discovery payloads for icue-mqtt-bridge"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+icue-effects.workspace = true
+icue-mqtt.workspace = true
+serde_json.workspace = true
