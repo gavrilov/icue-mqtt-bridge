@@ -1,0 +1,27 @@
+[package]
+name = "icue-core"
+description = "State machine, configuration and runtime of icue-mqtt-bridge"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[test]]
+name = "broker_contract"
+path = "tests/broker_contract.rs"
+
+[dependencies]
+icue-sdk.workspace = true
+icue-effects.workspace = true
+icue-mqtt.workspace = true
+icue-ha.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+toml = "1"
+tracing-appender = "0.2"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "std", "ansi"] }
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Credentials", "Win32_Storage_FileSystem", "Win32_System_Console", "Win32_System_Threading"] }
+
