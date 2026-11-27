@@ -1,0 +1,21 @@
+# Secrets and local settings - never commit
+.env
+.env.*
+!.env.example
+
+# Build output
+/target/
+/ui/node_modules/
+/ui/dist/
+/app/gen/
+
+# The iCUE SDK DLL is not redistributable (Corsair EULA); fetch it with
+# `icue-mqtt-bridge fetch-sdk` or scripts/fetch-sdk.ps1.
+/vendor/
+*.dll
+
+# Editor / OS
+.vscode/
+.idea/
+Thumbs.db
+*.log
