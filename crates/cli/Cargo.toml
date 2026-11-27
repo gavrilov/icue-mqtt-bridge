@@ -1,0 +1,21 @@
+[package]
+name = "icue-cli"
+description = "Command line interface of icue-mqtt-bridge (doctor, install, set-password, ...)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+icue-core.workspace = true
+icue-sdk.workspace = true
+icue-mqtt.workspace = true
+tracing.workspace = true
+clap = { version = "4", features = ["derive"] }
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Console",
+] }
