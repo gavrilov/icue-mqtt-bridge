@@ -1,0 +1,28 @@
+[package]
+name = "icue-mqtt-bridge"
+description = "Bridge between Corsair iCUE lighting and MQTT controllers such as Home Assistant"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+build = "build.rs"
+
+[[bin]]
+name = "icue-mqtt-bridge"
+path = "src/main.rs"
+
+[dependencies]
+icue-core.workspace = true
+icue-cli.workspace = true
+icue-mqtt.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+# custom-protocol: always serve the embedded UI, also in `cargo build` debug
+# builds (there is no dev server).
+tauri = { version = "2", features = ["tray-icon", "custom-protocol"] }
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }

@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>icue-mqtt-bridge</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header>
+      <div class="pills">
+        <span class="pill" id="pill-sdk" title="Connection to iCUE through the iCUE SDK">iCUE SDK</span>
+        <span class="pill" id="pill-mqtt" title="Connection to the MQTT broker">MQTT</span>
+        <span class="pill" id="pill-source" title="Who is painting the lighting right now">Source</span>
+      </div>
+      <p class="error" id="last-error" hidden></p>
+    </header>
+
+    <nav role="tablist">
+      <button role="tab" data-tab="control" aria-selected="true">Control</button>
+      <button role="tab" data-tab="devices" aria-selected="false">Devices</button>
+      <button role="tab" data-tab="lights" aria-selected="false">Lights</button>
+      <button role="tab" data-tab="mqtt" aria-selected="false">MQTT</button>
+      <button role="tab" data-tab="about" aria-selected="false">About</button>
+    </nav>
+
+    <main>
+      <section id="tab-control" role="tabpanel">
+        <label class="row switch" title="Lets MQTT controllers such as Home Assistant change the lighting.">
+          <input type="checkbox" id="allow-mqtt" />
+          <span>
+            <strong>Allow MQTT control</strong>
+            <small>Lets MQTT controllers such as Home Assistant change the lighting.</small>
+          </span>
+        </label>
+
+        <div class="row">
+          <button id="use-icue" title="Release the SDK layer so the iCUE profile is visible">Use iCUE profile</button>
+          <small id="source-text"></small>
+        </div>
+
+        <fieldset id="light-controls">
+          <legend>Light</legend>
+          <div class="row">
+            <label for="light-select">Light</label>
+            <select id="light-select"></select>
+          </div>
+          <div class="row">
+            <span class="label">Power</span>
+            <div class="buttons">
+              <button id="light-on">On</button>
+              <button id="light-off" title="Dark: the bridge paints black">Off</button>
+            </div>
+            <span class="state" id="light-state"></span>
+          </div>
+          <div class="row">
+            <label for="light-color">Color</label>
+            <input type="color" id="light-color" value="#ffffff" />
+          </div>
+          <div class="row">
+            <label for="light-brightness">Brightness</label>
+            <input type="range" id="light-brightness" min="1" max="255" value="255" />
+            <output id="light-brightness-value">100%</output>
+          </div>
+          <div class="row">
+            <label for="light-effect">Effect</label>
+            <select id="light-effect"></select>
+          </div>
+          <div class="row">
+            <label for="effect-speed">Effect speed</label>
+            <input type="range" id="effect-speed" min="1" max="100" value="50" />
+            <output id="effect-speed-value">50</output>
+          </div>
+          <p class="hint" id="control-hint"></p>
+        </fieldset>
+      </section>
+
+      <section id="tab-devices" role="tabpanel" hidden>
+        <p class="hint">
+          Devices reported by the iCUE SDK. Unchecked devices stay under iCUE and get no light.
+        </p>
+        <table>
+          <thead>
+            <tr><th></th><th>Device</th><th>Type</th><th>LEDs</th><th>State</th></tr>
+          </thead>
+          <tbody id="device-rows"></tbody>
+        </table>
+        <p class="hint" id="devices-empty" hidden>
+          No devices. Is iCUE running with the SDK enabled, and is Device Memory Mode off?
+        </p>
+      </section>
+
+      <section id="tab-lights" role="tabpanel" hidden>
+        <p class="hint">
+          The lights the bridge offers over MQTT. Each one is its own device in Home Assistant.
+          A name typed here replaces the model name there; topics and entity ids stay the same.
+          Leave a name empty to use the default.
+        </p>
+        <div id="light-list"></div>
+        <p class="hint" id="lights-empty" hidden>
+          No lights. Include a device on the Devices tab first.
+        </p>
+      </section>
+
+      <section id="tab-mqtt" role="tabpanel" hidden>
+        <form id="settings-form" autocomplete="off">
+          <div class="row"><label for="s-host">Host</label><input id="s-host" required placeholder="192.168.1.10" /></div>
+          <div class="row"><label for="s-port">Port</label><input id="s-port" type="number" min="1" max="65535" required /></div>
+          <div class="row"><label for="s-username">Username</label><input id="s-username" /></div>
+          <div class="row">
+            <label for="s-password">Password</label>
+            <input id="s-password" type="password" placeholder="" />
+          </div>
+          <p class="hint" id="password-hint"></p>
+          <label class="row check"><input type="checkbox" id="s-tls" /><span>Use TLS</span></label>
+          <div class="row"><label for="s-client-id">Client id</label><input id="s-client-id" required /></div>
+          <div class="row"><label for="s-base-topic">Base topic</label><input id="s-base-topic" placeholder="icue/&lt;client id&gt;" /></div>
+          <label class="row check">
+            <input type="checkbox" id="s-discovery" />
+            <span>Home Assistant MQTT discovery</span>
+          </label>
+          <div class="row"><label for="s-prefix">Discovery prefix</label><input id="s-prefix" /></div>
+          <div class="row"><label for="s-device-name">Device name</label><input id="s-device-name" /></div>
+          <label class="row check">
+            <input type="checkbox" id="s-restore" />
+            <span>Restore the last MQTT lighting state on start</span>
+          </label>
+          <label class="row check">
+            <input type="checkbox" id="s-autostart" />
+            <span>Start at logon</span>
+          </label>
+          <div class="row buttons">
+            <button type="submit" id="save-settings">Save</button>
+            <button type="button" id="test-connection">Test connection</button>
+          </div>
+          <p class="hint" id="settings-result"></p>
+        </form>
+      </section>
+
+      <section id="tab-about" role="tabpanel" hidden>
+        <dl id="about-list"></dl>
+        <div class="row buttons">
+          <button id="open-repo">Open repository</button>
+          <button id="open-logs">Open log folder</button>
+        </div>
+        <p class="hint">
+          Not affiliated with Corsair. iCUE is a trademark of Corsair Memory, Inc.
+        </p>
+      </section>
+    </main>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

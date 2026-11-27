@@ -1,0 +1,14 @@
+{
+  "name": "icue-mqtt-bridge-ui",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Window of icue-mqtt-bridge: vanilla TypeScript, no framework, no bundler",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0"
+  }
+}
