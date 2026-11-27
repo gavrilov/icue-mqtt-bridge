@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    name: fmt, clippy, tests
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+      - name: Install frontend dependencies
+        run: npm ci --no-audit --no-fund
+        working-directory: ui
+      - name: Type-check the frontend
+        run: npm run check
+        working-directory: ui
+      - name: cargo fmt
+        run: cargo fmt --all --check
+      - name: cargo clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      # Tests that need a real broker or iCUE skip themselves when
+      # MQTT_HOST is not set, so this runs everywhere.
+      - name: cargo test
+        run: cargo test --workspace
+
+  build:
+    name: release build and bundle
+    needs: check
+    runs-on: windows-latest
+    permissions:
+      contents: write # attach files to tagged releases
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+      - name: Install frontend dependencies
+        run: npm ci --no-audit --no-fund
+        working-directory: ui
+      # Builds target/release/icue-mqtt-bridge.exe (the portable exe) and the
+      # NSIS installer. The commit hash and dates shown on the About tab are
+      # embedded by app/build.rs from this checkout.
+      - name: Build installer and portable exe
+        run: npx --yes @tauri-apps/cli@2 build
+      - name: Collect artifacts
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item target/release/icue-mqtt-bridge.exe dist/icue-mqtt-bridge-portable.exe
+          Copy-Item target/release/bundle/nsis/*.exe dist/
+          Get-ChildItem dist | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash, $_.Name } | Set-Content dist/SHA256SUMS.txt
+          Get-Content dist/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: icue-mqtt-bridge-windows-x64
+          path: dist/*
+          if-no-files-found: error
+      - name: Attach to the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
