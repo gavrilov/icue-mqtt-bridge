@@ -337,6 +337,16 @@ function renderLights(s: Snapshot): void {
   el<HTMLParagraphElement>("lights-empty").hidden = devices.length > 0;
 }
 
+/** Colours the part of each slider track left of the thumb (see styles.css). */
+function paintSliders(): void {
+  for (const slider of Array.from(document.querySelectorAll<HTMLInputElement>('input[type="range"]'))) {
+    const min = Number(slider.min || 0);
+    const max = Number(slider.max || 100);
+    const fill = max > min ? ((Number(slider.value) - min) / (max - min)) * 100 : 0;
+    slider.style.setProperty("--fill", `${fill}%`);
+  }
+}
+
 function render(s: Snapshot): void {
   snapshot = s;
   setPill(
@@ -403,6 +413,7 @@ function render(s: Snapshot): void {
 
   renderDevices(s);
   renderLights(s);
+  paintSliders();
 }
 
 function showBrightness(): void {
@@ -431,6 +442,9 @@ function sendLight(command: LightCommand, immediate = false): void {
 }
 
 function bindControls(): void {
+  document.addEventListener("input", (event) => {
+    if ((event.target as HTMLInputElement).type === "range") paintSliders();
+  });
   el<HTMLInputElement>("allow-mqtt").addEventListener("change", (event) => {
     void invoke("set_mqtt_control", { allowed: (event.target as HTMLInputElement).checked });
   });

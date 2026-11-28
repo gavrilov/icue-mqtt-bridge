@@ -26,6 +26,7 @@
 
     <main>
       <section id="tab-control" role="tabpanel">
+        <div class="card">
         <label class="row switch" title="Lets MQTT controllers such as Home Assistant change the lighting.">
           <input type="checkbox" id="allow-mqtt" />
           <span>
@@ -37,6 +38,7 @@
         <div class="row">
           <button id="use-icue" title="Release the SDK layer so the iCUE profile is visible">Use iCUE profile</button>
           <small id="source-text"></small>
+        </div>
         </div>
 
         <fieldset id="light-controls">
@@ -79,12 +81,14 @@
         <p class="hint">
           Devices reported by the iCUE SDK. Unchecked devices stay under iCUE and get no light.
         </p>
-        <table>
-          <thead>
-            <tr><th></th><th>Device</th><th>Type</th><th>LEDs</th><th>State</th></tr>
-          </thead>
-          <tbody id="device-rows"></tbody>
-        </table>
+        <div class="card table-card">
+          <table>
+            <thead>
+              <tr><th></th><th>Device</th><th>Type</th><th>LEDs</th><th>State</th></tr>
+            </thead>
+            <tbody id="device-rows"></tbody>
+          </table>
+        </div>
         <p class="hint" id="devices-empty" hidden>
           No devices. Is iCUE running with the SDK enabled, and is Device Memory Mode off?
         </p>
@@ -104,6 +108,8 @@
 
       <section id="tab-mqtt" role="tabpanel" hidden>
         <form id="settings-form" autocomplete="off">
+          <fieldset>
+          <legend>Broker</legend>
           <div class="row"><label for="s-host">Host</label><input id="s-host" required placeholder="192.168.1.10" /></div>
           <div class="row"><label for="s-port">Port</label><input id="s-port" type="number" min="1" max="65535" required /></div>
           <div class="row"><label for="s-username">Username</label><input id="s-username" /></div>
@@ -115,12 +121,18 @@
           <label class="row check"><input type="checkbox" id="s-tls" /><span>Use TLS</span></label>
           <div class="row"><label for="s-client-id">Client id</label><input id="s-client-id" required /></div>
           <div class="row"><label for="s-base-topic">Base topic</label><input id="s-base-topic" placeholder="icue/&lt;client id&gt;" /></div>
+          </fieldset>
+          <fieldset>
+          <legend>Home Assistant</legend>
           <label class="row check">
             <input type="checkbox" id="s-discovery" />
             <span>Home Assistant MQTT discovery</span>
           </label>
           <div class="row"><label for="s-prefix">Discovery prefix</label><input id="s-prefix" /></div>
           <div class="row"><label for="s-device-name">Device name</label><input id="s-device-name" /></div>
+          </fieldset>
+          <fieldset>
+          <legend>Startup</legend>
           <label class="row check">
             <input type="checkbox" id="s-restore" />
             <span>Restore the last MQTT lighting state on start</span>
@@ -129,8 +141,9 @@
             <input type="checkbox" id="s-autostart" />
             <span>Start at logon</span>
           </label>
+          </fieldset>
           <div class="row buttons">
-            <button type="submit" id="save-settings">Save</button>
+            <button type="submit" id="save-settings" class="primary">Save</button>
             <button type="button" id="test-connection">Test connection</button>
           </div>
           <p class="hint" id="settings-result"></p>
@@ -138,7 +151,7 @@
       </section>
 
       <section id="tab-about" role="tabpanel" hidden>
-        <dl id="about-list"></dl>
+        <div class="card"><dl id="about-list"></dl></div>
         <div class="row buttons">
           <button id="open-repo">Open repository</button>
           <button id="open-logs">Open log folder</button>
