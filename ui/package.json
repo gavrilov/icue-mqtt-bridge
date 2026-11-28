@@ -1,7 +1,7 @@
 {
   "name": "icue-mqtt-bridge-ui",
   "private": true,
-  "version": "0.1.1",
+  "version": "0.1.2",
   "type": "module",
   "description": "Window of icue-mqtt-bridge: vanilla TypeScript, no framework, no bundler",
   "scripts": {

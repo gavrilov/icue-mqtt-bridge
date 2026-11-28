@@ -1650,7 +1650,7 @@ dependencies = [
 
 [[package]]
 name = "icue-cli"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "clap",
  "icue-core",
@@ -1662,7 +1662,7 @@ dependencies = [
 
 [[package]]
 name = "icue-core"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "icue-effects",
  "icue-ha",
@@ -1680,11 +1680,11 @@ dependencies = [
 
 [[package]]
 name = "icue-effects"
-version = "0.1.1"
+version = "0.1.2"
 
 [[package]]
 name = "icue-ha"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "icue-effects",
  "icue-mqtt",
@@ -1693,7 +1693,7 @@ dependencies = [
 
 [[package]]
 name = "icue-mqtt"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "icue-effects",
  "rumqttc",
@@ -1705,7 +1705,7 @@ dependencies = [
 
 [[package]]
 name = "icue-mqtt-bridge"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "icue-cli",
  "icue-core",
@@ -1719,7 +1719,7 @@ dependencies = [
 
 [[package]]
 name = "icue-sdk"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "libloading 0.8.9",
  "thiserror 2.0.21",
